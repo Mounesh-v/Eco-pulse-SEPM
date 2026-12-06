@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Eco-pulse-SEPM
 
-## Getting Started
+A responsive environmental lifestyle dashboard built with Next.js, React, and Tailwind CSS.
 
-First, run the development server:
+## Features
+
+- Current outdoor AQI, PM2.5, PM10, weather, humidity, and wind from Open-Meteo. Location uses browser geolocation when available; otherwise it defaults to San Francisco. Missing readings remain unavailable rather than being invented.
+- Daily suggestions and context-aware indoor-air prevention guidance. Indoor measurements are never claimed; optional readings are user-entered.
+- Gemini-powered environmental assistant through a server-only API route. The API key is never sent to the browser.
+- Transparent, assumption-based carbon impact calculator.
+- Habit check-ins stored in this browser using localStorage.
+- Sustainable alternatives, accessible controls, responsive navigation, and loading/error states.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local
+# Set GEMINI_API_KEY in .env.local to enable Gemini responses
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Open-Meteo endpoints are public and do not require an API key. Without `GEMINI_API_KEY`, the assistant explains that Gemini is not configured; the rest of the dashboard remains available.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `GEMINI_API_KEY` — optional server-only Google Gemini API key. Required for live AI assistant responses.
 
-## Learn More
+## Data and assumptions
 
-To learn more about Next.js, take a look at the following resources:
+Outdoor weather and air-quality values come from Open-Meteo and can be unavailable. The default coordinates are San Francisco until browser location is granted. Carbon factors are simplified illustrative estimates; the UI labels their limits. Habit entries are local to this browser and are not synced to a user account.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deployment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deploy as a Next.js app on Vercel and configure `GEMINI_API_KEY` in the project environment settings. Browser location requires user permission. This prototype does not include account authentication or cross-device storage.
