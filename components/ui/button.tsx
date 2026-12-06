@@ -1,58 +1,199 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button";
-import { cva, type VariantProps } from "class-variance-authority";
+import type { ComponentProps, ReactNode } from "react";
 
-import { cn } from "@/lib/utils";
+const BASE_STYLES = [
+  "group/button inline-flex shrink-0 items-center justify-center gap-2",
+  "rounded-xl border border-transparent font-semibold whitespace-nowrap select-none",
+  "transition-all duration-150 ease-out outline-none",
+  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  "active:translate-y-px disabled:pointer-events-none disabled:opacity-50",
+  "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+].join(" ");
 
-const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-  {
-    variants: {
-      variant: {
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
-        outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
-        ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-        destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  },
-);
+const VARIANT_STYLES = {
+  default:
+    "bg-primary text-primary-foreground shadow-sm hover:brightness-110 hover:-translate-y-0.5 active:translate-y-0",
+  secondary:
+    "bg-secondary text-secondary-foreground border-border/60 hover:bg-primary/12 hover:text-primary",
+  outline:
+    "border-border bg-surface text-foreground shadow-2xs hover:bg-secondary/70 hover:border-primary/40 hover:text-primary",
+  ghost:
+    "bg-transparent text-muted-foreground hover:bg-secondary/80 hover:text-primary",
+  soft:
+    "bg-muted text-foreground hover:bg-secondary hover:text-primary",
+  destructive:
+    "bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive hover:text-destructive-foreground focus-visible:ring-destructive",
+  link:
+    "bg-transparent text-primary underline-offset-4 hover:underline active:translate-y-0 px-1",
+} as const;
 
-function Button({
+const SIZE_STYLES = {
+  xs: "h-7 rounded-lg px-2.5 text-xs gap-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+  sm: "h-8 rounded-lg px-3 text-xs gap-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+  default: "h-10 px-4 text-sm [&_svg:not([class*='size-'])]:size-4",
+  lg: "h-11 px-5 text-sm [&_svg:not([class*='size-'])]:size-4",
+  xl: "h-12 rounded-2xl px-6 text-base [&_svg:not([class*='size-'])]:size-5",
+  icon: "size-9 rounded-lg p-0 [&_svg:not([class*='size-'])]:size-4",
+  "icon-xs": "size-7 rounded-md p-0 [&_svg:not([class*='size-'])]:size-3.5",
+  "icon-sm": "size-8 rounded-lg p-0 [&_svg:not([class*='size-'])]:size-4",
+  "icon-lg": "size-11 rounded-xl p-0 [&_svg:not([class*='size-'])]:size-5",
+} as const;
+
+export type ButtonVariant = keyof typeof VARIANT_STYLES;
+export type ButtonSize = keyof typeof SIZE_STYLES;
+
+export interface ButtonVariantOptions {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  fullWidth?: boolean;
+  className?: string;
+}
+
+/**
+ * Generates consistent EcoPulse button classes for buttons or link elements.
+ */
+export function buttonVariants({
+  variant = "default",
+  size = "default",
+  fullWidth = false,
+  className,
+}: ButtonVariantOptions = {}): string {
+  return [
+    BASE_STYLES,
+    VARIANT_STYLES[variant],
+    SIZE_STYLES[size],
+    fullWidth ? "w-full" : "",
+    className ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export interface ButtonProps
+  extends Omit<ComponentProps<"button">, "children">,
+    ButtonVariantOptions {
+  children?: ReactNode;
+  /** Displays an inline accessible spinner and disables interactions. */
+  isLoading?: boolean;
+  /** Optional label shown while `isLoading` is true. */
+  loadingText?: string;
+  /** Leading icon rendered before the label. */
+  leftIcon?: ReactNode;
+  /** Trailing icon rendered after the label. */
+  rightIcon?: ReactNode;
+}
+
+function LoadingSpinner() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="size-4 animate-spin"
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+      <circle
+        className="opacity-25"
+        cx="12"
+        cy="12"
+        r="9"
+        stroke="currentColor"
+        strokeWidth="2.5"
+      />
+      <path
+        className="opacity-90"
+        d="M21 12a9 9 0 0 0-9-9"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Reusable EcoPulse Button component supporting variants, sizes,
+ * leading/trailing icons, full-width layouts, and accessible loading states.
+ */
+export function Button({
   className,
   variant = "default",
   size = "default",
+  fullWidth = false,
+  type = "button",
+  isLoading = false,
+  loadingText,
+  leftIcon,
+  rightIcon,
+  disabled,
+  children,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonProps) {
+  const isDisabled = Boolean(disabled || isLoading);
+
   return (
-    <ButtonPrimitive
+    <button
+      type={type}
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-variant={variant}
+      data-size={size}
+      data-loading={isLoading ? "true" : undefined}
+      aria-busy={isLoading || undefined}
+      disabled={isDisabled}
+      className={buttonVariants({ variant, size, fullWidth, className })}
+      {...props}
+    >
+      {isLoading ? (
+        <>
+          <LoadingSpinner />
+          {loadingText ?? children}
+        </>
+      ) : (
+        <>
+          {leftIcon && (
+            <span className="inline-flex shrink-0 items-center" aria-hidden="true">
+              {leftIcon}
+            </span>
+          )}
+          {children}
+          {rightIcon && (
+            <span className="inline-flex shrink-0 items-center" aria-hidden="true">
+              {rightIcon}
+            </span>
+          )}
+        </>
+      )}
+    </button>
+  );
+}
+
+export interface ButtonGroupProps extends ComponentProps<"div"> {
+  orientation?: "horizontal" | "vertical";
+}
+
+/**
+ * Groups related Button actions with consistent spacing and visual alignment.
+ */
+export function ButtonGroup({
+  orientation = "horizontal",
+  className,
+  ...props
+}: ButtonGroupProps) {
+  return (
+    <div
+      role="group"
+      data-slot="button-group"
+      data-orientation={orientation}
+      className={[
+        "inline-flex",
+        orientation === "vertical"
+          ? "flex-col items-stretch gap-2"
+          : "flex-wrap items-center gap-2",
+        className ?? "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       {...props}
     />
   );
 }
 
-export { Button, buttonVariants };
+export default Button;
